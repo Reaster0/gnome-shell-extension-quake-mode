@@ -1,6 +1,8 @@
-# ⚠️ Unmaintained Project
+# ⚠️ Personal Fork
 
-**This project is no longer maintained. For an actively supported version, please use this fork: [quake-terminal](https://github.com/diegodario88/quake-terminal)**
+**This is my personal fork of [repsac-by/gnome-shell-extension-quake-mode](https://github.com/repsac-by/gnome-shell-extension-quake-mode), maintained for my own use only. No support, no guarantees.**
+
+The upstream project is unmaintained. For an actively supported alternative, see [quake-terminal](https://github.com/diegodario88/quake-terminal).
 
 ---
 
