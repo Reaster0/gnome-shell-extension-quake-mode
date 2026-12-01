@@ -205,17 +205,37 @@ export var QuakeModeApp = class {
     child.set_clip(0, 0, child.width, 0);
     win.stick();
 
-    on(global.window_manager, "map", (sig, wm, metaWindowChild) => {
+    // Some clients (e.g. herdr-app) never emit map/size-changed here; reveal anyway after 1s.
+    let timer = 0;
+    /** @type {any} */
+    let mapSig = null;
+    const mapOff = () => {
+      mapSig?.off();
+      mapSig = null;
+    };
+    const reveal = () => {
+      if (timer) GLib.source_remove(timer);
+      timer = 0;
+      mapOff();
+      if (this.win !== win || this.state !== state.STARTING) return;
+      this.state = state.RUNNING;
+      child.remove_clip();
+      this.place();
+      this.show();
+    };
+    timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, () => {
+      timer = 0;
+      reveal();
+      return GLib.SOURCE_REMOVE;
+    });
+
+    mapSig = on(global.window_manager, "map", (sig, wm, metaWindowChild) => {
       if (metaWindowChild !== child) return;
 
-      sig.off();
+      mapOff();
       wm.emit("kill-window-effects", child);
 
-      once(win, "size-changed", () => {
-        this.state = state.RUNNING;
-        child.remove_clip();
-        this.show();
-      });
+      once(win, "size-changed", reveal);
 
       this.place();
     });
